@@ -125,6 +125,21 @@
     .consult{grid-template-columns:1fr;gap:24px}
     .career li{grid-template-columns:1fr;gap:4px}
     .film .cap{flex-direction:column;gap:4px}.film .cap span{text-align:left}
+    /* 휴대폰: 제목 → 상담봇 → 수상작 → 사례 → 경력 순서 */
+    body{display:flex;flex-direction:column}
+    .herowrap,.hero,main{display:contents}
+    .top{order:0}
+    .hero-text{order:1;padding:32px 20px 24px}
+    h1{font-size:32px}
+    .lead{font-size:16px;margin-top:12px}
+    .actions{margin-top:20px}
+    #consult{order:2;margin:0 20px;padding:0 0 48px;border-top:0}
+    .consult-side{display:none}
+    #log{height:min(56vh,460px)}
+    .film{order:3;margin:0 20px}
+    #works{order:4;margin:48px 20px 0}
+    #career{order:5;margin:0 20px}
+    footer{order:6}
   }
   @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -138,9 +153,9 @@
   </div>
 </header>
 
-<div class="wrap">
+<div class="wrap herowrap">
   <div class="hero">
-    <div>
+    <div class="hero-text">
       <h1>촬영 없이 AI로 만드는<br>기업·기관 홍보영상</h1>
       <p class="lead">홍보영상 · 광고영상 · 숏폼 · AI 캐릭터 영상을 기획부터 완성까지 한 번에 만들어 드립니다.</p>
       <div class="actions">
