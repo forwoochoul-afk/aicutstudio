@@ -1,0 +1,398 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI CUT STUDIO | AI 영상 제작 상담</title>
+<meta name="description" content="AI로 기업·기관 홍보영상, 광고영상, 숏폼을 제작합니다. 2026 생성형 AI 영상 경진대회 특화산업부문 금상.">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<style>
+  :root{
+    --bg:#0c0d12; --panel:#15171f; --panel2:#1c1f2a; --line:#2a2e3b;
+    --text:#eceef3; --sub:#9aa0ae; --gold:#e6b450; --gold-soft:rgba(230,180,80,.14);
+    --accent:#5b8cff; --bot:#1f2330; --me:#e6b450;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:Pretendard,-apple-system,"Malgun Gothic",sans-serif;background:var(--bg);color:var(--text);line-height:1.6;word-break:keep-all}
+  a{color:inherit}
+  .wrap{max-width:760px;margin:0 auto;padding:0 20px}
+
+  /* 상단 */
+  header{padding:56px 0 28px;text-align:center;background:radial-gradient(ellipse at top,rgba(91,140,255,.18),transparent 60%)}
+  .logo{font-weight:800;letter-spacing:.08em;font-size:15px;color:var(--sub)}
+  h1{font-size:clamp(26px,6vw,38px);font-weight:800;margin:10px 0 12px;line-height:1.3}
+  h1 span{color:var(--gold)}
+  .lead{color:var(--sub);font-size:16px}
+  .badge{display:inline-flex;gap:8px;align-items:center;margin-top:20px;padding:8px 16px;border:1px solid rgba(230,180,80,.45);background:var(--gold-soft);color:var(--gold);border-radius:999px;font-size:14px;font-weight:600}
+
+  /* 챗봇 */
+  .chat{margin:12px 0 40px;background:var(--panel);border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+  .chat-head{display:flex;align-items:center;gap:12px;padding:16px 20px;border-bottom:1px solid var(--line);background:var(--panel2)}
+  .avatar{width:38px;height:38px;border-radius:50%;background:linear-gradient(135deg,var(--gold),#c9772f);display:grid;place-items:center;font-weight:800;color:#1a1206;font-size:14px;flex:none}
+  .chat-head b{display:block;font-size:15px}
+  .chat-head small{color:#5fd38d;font-size:12px}
+  .restart{margin-left:auto;background:none;border:1px solid var(--line);color:var(--sub);border-radius:8px;padding:6px 10px;font:inherit;font-size:13px;cursor:pointer}
+  .restart:hover{color:var(--text);border-color:var(--sub)}
+  #log{height:min(60vh,520px);overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:10px}
+  .msg{max-width:86%;padding:11px 15px;border-radius:16px;font-size:15px;white-space:pre-line;animation:pop .25s ease}
+  .bot{background:var(--bot);border-top-left-radius:4px;align-self:flex-start}
+  .me{background:var(--me);color:#1a1206;font-weight:600;border-top-right-radius:4px;align-self:flex-end}
+  .msg a{color:var(--gold);text-underline-offset:3px}
+  .typing{display:inline-flex;gap:4px}
+  .typing i{width:6px;height:6px;border-radius:50%;background:var(--sub);animation:blink 1s infinite}
+  .typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+  .opts{display:flex;flex-wrap:wrap;gap:8px;padding:4px 0 2px}
+  .opt{background:transparent;border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:8px 14px;font:inherit;font-size:14px;cursor:pointer;transition:.15s}
+  .opt:hover,.opt:focus-visible{background:var(--gold);color:#1a1206;outline:none}
+  .inputbar{display:none;gap:8px;padding:14px 16px;border-top:1px solid var(--line);background:var(--panel2)}
+  .inputbar.on{display:flex}
+  .inputbar input,.inputbar textarea{flex:1;background:var(--bg);border:1px solid var(--line);color:var(--text);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px;resize:none}
+  .inputbar input:focus,.inputbar textarea:focus{outline:none;border-color:var(--gold)}
+  .send{background:var(--gold);color:#1a1206;border:0;border-radius:10px;padding:0 16px;font:inherit;font-weight:700;cursor:pointer}
+  .skip{background:none;border:1px solid var(--line);color:var(--sub);border-radius:10px;padding:0 12px;font:inherit;font-size:13px;cursor:pointer}
+
+  /* 섹션 */
+  section{padding:8px 0 40px}
+  h2{font-size:22px;margin-bottom:16px}
+  h2 small{display:block;font-size:13px;color:var(--sub);font-weight:500;margin-top:2px}
+  .works{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}
+  .work{display:block;text-decoration:none;background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;transition:.2s}
+  .work:hover{border-color:var(--gold);transform:translateY(-2px)}
+  .work img{width:100%;aspect-ratio:16/10;object-fit:cover;display:block;background:#000}
+  .cat{font-size:15px;color:var(--gold);margin:22px 0 10px;font-weight:700}
+  .cat:first-of-type{margin-top:4px}
+  .work.featured{display:grid;grid-template-columns:minmax(0,1.2fr) 1fr;align-items:center;border-color:rgba(230,180,80,.5);background:linear-gradient(90deg,var(--panel),rgba(230,180,80,.08))}
+  .work.featured div{font-size:18px;padding:16px 20px}
+  .work.featured small{font-size:13px;margin-top:6px;color:var(--gold)}
+  @media (max-width:560px){.work.featured{grid-template-columns:1fr}}
+  .work div{padding:10px 12px;font-size:14px;font-weight:600}
+  .work small{display:block;color:var(--sub);font-weight:400;font-size:12px}
+  .career{list-style:none;display:grid;gap:8px}
+  .career li{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px 16px;font-size:15px}
+  .career li b{color:var(--gold)}
+  footer{border-top:1px solid var(--line);padding:28px 0 48px;text-align:center;color:var(--sub);font-size:14px}
+  .cta{display:inline-block;margin:6px 4px;padding:10px 18px;border-radius:10px;text-decoration:none;font-weight:700;font-size:14px}
+  .cta.gold{background:var(--gold);color:#1a1206}
+  .cta.line{border:1px solid var(--line);color:var(--text)}
+
+  @keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+  @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap">
+    <div class="logo">AI CUT STUDIO</div>
+    <h1>AI로 만드는<br><span>기업·기관 홍보영상</span></h1>
+    <p class="lead">홍보영상 · 광고영상 · 숏폼 · AI 캐릭터 영상을<br>기획부터 완성까지 한 번에 만들어 드립니다.</p>
+    <div class="badge">🏆 2026 생성형 AI 영상 경진대회 특화산업부문 금상</div>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <!-- 상담 챗봇 -->
+  <div class="chat" aria-label="상담 챗봇">
+    <div class="chat-head">
+      <div class="avatar">AI</div>
+      <div><b>AI CUT STUDIO 상담봇</b><small>● 궁금한 내용을 눌러 보세요</small></div>
+      <button class="restart" onclick="restart()">처음으로</button>
+    </div>
+    <div id="log" role="log" aria-live="polite"></div>
+    <form class="inputbar" id="inputbar" onsubmit="submitInput(event)">
+      <input id="field" autocomplete="off">
+      <button type="button" class="skip" id="skipBtn" onclick="skipInput()">건너뛰기</button>
+      <button class="send" type="submit">보내기</button>
+    </form>
+  </div>
+
+  <!-- 포트폴리오 -->
+  <section id="works">
+    <h2>제작 사례<small>모든 영상은 AI로 직접 기획·제작했습니다</small></h2>
+    <h3 class="cat">기업·기관 홍보영상</h3>
+    <div class="works">
+      <a class="work" href="https://www.youtube.com/watch?v=O-Xqq1xePLc" target="_blank" rel="noopener">
+        <img src="https://i.ytimg.com/vi/O-Xqq1xePLc/hqdefault.jpg" alt="방위산업체 홍보영상 썸네일" loading="lazy">
+        <div>방위산업체 홍보영상<small>K2 전차 · K9 자주포</small></div>
+      </a>
+      <a class="work" href="https://www.youtube.com/watch?v=NPQvg9mLvd4" target="_blank" rel="noopener">
+        <img src="https://i.ytimg.com/vi/NPQvg9mLvd4/hqdefault.jpg" alt="구미 홍보영상 썸네일" loading="lazy">
+        <div>구미 홍보영상<small>반도체 · 방산 · 라면축제 · 금오산</small></div>
+      </a>
+      <a class="work" href="https://www.youtube.com/shorts/hHiez7SdJWo" target="_blank" rel="noopener">
+        <img src="https://i.ytimg.com/vi/hHiez7SdJWo/hqdefault.jpg" alt="반도체의 도시 구미 썸네일" loading="lazy">
+        <div>반도체의 도시 구미<small>지역 홍보 숏폼</small></div>
+      </a>
+    </div>
+    <h3 class="cat">공모전 작품 (금상 수상작)</h3>
+    <div class="works">
+      <a class="work featured" href="https://www.youtube.com/watch?v=IUhpPR0ieLE" target="_blank" rel="noopener">
+        <img src="https://i.ytimg.com/vi/IUhpPR0ieLE/hqdefault.jpg" alt="금오, 다시 날다 썸네일" loading="lazy">
+        <div>금오, 다시 날다<small>🏆 AI 크리에이티브 챌린지 특화산업부문 금상</small></div>
+      </a>
+    </div>
+    <h3 class="cat">다큐멘터리 · 캐릭터 · 숏폼</h3>
+    <div class="works">
+      <a class="work" href="https://www.youtube.com/watch?v=xSKoAsbj_ko" target="_blank" rel="noopener">
+        <img src="https://i.ytimg.com/vi/xSKoAsbj_ko/hqdefault.jpg" alt="위가 아닌 곁에 썸네일" loading="lazy">
+        <div>위가 아닌 곁에<small>AI 단편 영상</small></div>
+      </a>
+      <a class="work" href="https://www.youtube.com/watch?v=SOjOB8B-8hg" target="_blank" rel="noopener">
+        <img src="https://i.ytimg.com/vi/SOjOB8B-8hg/hqdefault.jpg" alt="반달가슴곰 썸네일" loading="lazy">
+        <div>반달가슴곰<small>AI 야생동물 다큐 시리즈</small></div>
+      </a>
+      <a class="work" href="https://www.youtube.com/shorts/41ZOwuXh0C0" target="_blank" rel="noopener">
+        <img src="https://i.ytimg.com/vi/41ZOwuXh0C0/hqdefault.jpg" alt="캐릭터 만들기 썸네일" loading="lazy">
+        <div>캐릭터 만들기<small>AI 캐릭터 숏폼</small></div>
+      </a>
+      <a class="work" href="https://www.youtube.com/shorts/EWWkAyT6Pec" target="_blank" rel="noopener">
+        <img src="https://i.ytimg.com/vi/EWWkAyT6Pec/hqdefault.jpg" alt="오토바이 추격 장면 썸네일" loading="lazy">
+        <div>오토바이 추격 장면<small>AI 액션 숏폼</small></div>
+      </a>
+    </div>
+  </section>
+
+  <!-- 경력 -->
+  <section id="career">
+    <h2>경력</h2>
+    <ul class="career">
+      <li><b>금상</b> · 2026 생성형 AI 영상 콘텐츠 창작자 경진대회 「AI 크리에이티브 챌린지」 특화산업부문 — 수상작 「금오, 다시 날다」<br><small style="color:var(--sub)">과학기술정보통신부·경상북도·구미시·정보통신산업진흥원·구미전자정보기술원 주최</small></li>
+      <li>2026 경상북도 국제 AI·메타버스 영상제(GAMFF) 영상작품 전시</li>
+      <li>방위산업체 기업 홍보영상 · 구미 지역 홍보영상 제작</li>
+      <li>「모두의 창업」 2기 선정 (AI 분야)</li>
+      <li>AI콘텐츠제작전문가 1·2급</li>
+      <li>생성형 AI 전문가 교육과정 · 바이브코딩 창업과정 수료</li>
+    </ul>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <a class="cta gold" href="mailto:forwoochoul@naver.com?subject=%5BAI%20CUT%20STUDIO%5D%20%EC%A0%9C%EC%9E%91%20%EB%AC%B8%EC%9D%98">📩 이메일로 문의하기</a>
+    <a class="cta line" href="https://www.youtube.com/@AICUTSTUDIO-h8t" target="_blank" rel="noopener">▶ AI CUT STUDIO</a>
+    <a class="cta line" href="https://www.youtube.com/channel/UC0moj1vWOGSZ4kPLQOvgp4Q" target="_blank" rel="noopener">▶ ZZANG Studio</a>
+    <p style="margin-top:16px">AI CUT STUDIO · forwoochoul@naver.com</p>
+  </div>
+</footer>
+
+<script>
+/* ───────── 설정: 여기만 고치면 됩니다 ───────── */
+const EMAIL = "forwoochoul@naver.com";
+const CHANNEL = "https://www.youtube.com/@AICUTSTUDIO-h8t";
+const CHANNEL2 = "https://www.youtube.com/channel/UC0moj1vWOGSZ4kPLQOvgp4Q";
+
+/* 챗봇 대화 내용. say = 봇이 하는 말, opts = 버튼 [보이는 글자, 이동할 곳] */
+const FLOW = {
+  start:{
+    say:["안녕하세요! AI CUT STUDIO 상담봇이에요 👋","AI로 홍보영상·광고영상·숏폼을 만들어 드려요.\n궁금한 내용을 골라 주세요."],
+    opts:[["🎬 어떤 영상을 만드나요?","types"],["💰 제작 비용","price"],["⏱ 제작 기간","period"],["🔄 진행 순서","process"],["📝 견적 문의 남기기","quote"],["더 보기 ▾","more"]]
+  },
+  more:{
+    say:["다른 질문도 골라 보세요."],
+    opts:[["✏️ 수정은 몇 번 되나요?","revise"],["📦 무엇을 준비하면 되나요?","prepare"],["📷 촬영 없이도 되나요?","noshoot"],["🎥 실제 촬영처럼 나오나요?","quality"],["🏷 우리 제품을 정확히 보여줄 수 있나요?","product"],["📁 어떤 형식으로 받나요?","deliver"],["더 보기 ▾","more2"],["⬅ 처음으로","start"]]
+  },
+  more2:{
+    say:["저작권·계약 같은 질문도 있어요."],
+    opts:[["🤖 AI 영상, 상업적으로 써도 되나요?","license"],["🎵 음악·내레이션은요?","music"],["🙂 사람 얼굴이 나와도 되나요?","face"],["🗂 원본 파일도 받을 수 있나요?","source"],["🌐 외국어 버전도 되나요?","lang"],["🖼 가지고 있는 영상·사진도 쓸 수 있나요?","existing"],["🏛 지자체·공공기관도 하나요?","publicorg"],["💳 결제·계약","payment"],["🏆 경력·제작 사례","career"],["📍 지역·미팅","meeting"],["⬅ 처음으로","start"]]
+  },
+  quality:{
+    say:["실사 느낌부터 애니메이션까지 원하는 스타일로 만들 수 있어요.","다만 AI 특성상 글자, 손 모양, 로고처럼 세밀한 부분이 그대로 나오지 않을 때가 있어요. 이런 부분은 편집으로 다시 넣거나 장면을 다시 만들어 맞추고, 시안 단계에서 먼저 확인하실 수 있어요."],
+    opts:[["🏆 제작 사례 보기","career"],["🔄 진행 순서 보기","process"],["📝 견적 문의 남기기","quote"],["⬅ 처음으로","start"]]
+  },
+  product:{
+    say:["제품 사진을 보내 주시면 그 사진을 바탕으로 장면을 만들어요.","제품 모양과 로고는 정확해야 하니까, 실제 사진·로고 파일을 편집으로 합성해서 틀리지 않게 넣어요."],
+    opts:[["📦 무엇을 준비하나요?","prepare"],["📝 견적 문의 남기기","quote"],["⬅ 처음으로","start"]]
+  },
+  existing:{
+    say:["네! 가지고 계신 영상·사진·로고를 AI로 만든 장면과 섞어서 편집할 수 있어요.","예전 홍보영상을 새롭게 바꾸거나, 사진 몇 장으로 영상을 만드는 것도 상담해 드려요."],
+    opts:[["📝 견적 문의 남기기","quote"],["⬅ 처음으로","start"]]
+  },
+  publicorg:{
+    say:["네, 지자체·공공기관 영상도 만들어요.","구미 지역 홍보영상, 과기정통부·경상북도·구미시 등이 주최한 공모전 금상 수상작 「금오, 다시 날다」 등을 제작했어요."],
+    opts:[["🏆 경력·제작 사례","career"],["💳 결제·계약","payment"],["📝 견적 문의 남기기","quote"],["⬅ 처음으로","start"]]
+  },
+  payment:{
+    say:["결제 방식과 계약 조건은 견적을 드릴 때 함께 안내해 드려요.","기관·기업에 필요한 서류가 있으면 문의 남기실 때 적어 주세요. 가능한지 확인해서 알려 드릴게요."],
+    opts:[["📝 견적 문의 남기기","quote"],["⬅ 처음으로","start"]]
+  },
+  deliver:{
+    say:["MP4 파일로 납품해요.\n\n• 유튜브·행사 상영용 가로형(16:9)\n• 쇼츠·릴스·틱톡용 세로형(9:16)","가로·세로 두 가지가 모두 필요하시면 상담할 때 말씀해 주세요."],
+    opts:[["🗂 원본 파일도 받을 수 있나요?","source"],["📝 견적 문의 남기기","quote"],["⬅ 처음으로","start"]]
+  },
+  music:{
+    say:["배경음악과 효과음은 상업적으로 쓸 수 있는 음원으로 넣어요.","내레이션은 AI 음성으로 만들 수 있고, 원하시는 목소리 느낌(남성·여성, 차분함·밝음 등)을 골라 드려요. 실제 성우가 필요하면 상담 때 말씀해 주세요."],
+    opts:[["🌐 외국어 버전도 되나요?","lang"],["📝 견적 문의 남기기","quote"],["⬅ 처음으로","start"]]
+  },
+  face:{
+    say:["실존 인물이나 유명인을 닮게 만드는 영상은 제작하지 않아요.","대표님이나 직원분이 영상에 나와야 한다면, 본인이 동의한 사진을 바탕으로 가능한 방법을 상담해 드려요."],
+    opts:[["📝 견적 문의 남기기","quote"],["⬅ 처음으로","start"]]
+  },
+  source:{
+    say:["기본은 완성된 영상 파일을 드려요.","장면 이미지, 영상 클립 같은 원본 파일이 필요하시면 상담할 때 말씀해 주세요. 범위를 정해서 안내해 드려요."],
+    opts:[["📝 견적 문의 남기기","quote"],["⬅ 처음으로","start"]]
+  },
+  lang:{
+    say:["영어 등 외국어 자막이나 내레이션도 상담해 드려요.","해외 홍보나 외국인 대상 행사에 쓰실 거라면 필요한 언어를 문의에 적어 주세요."],
+    opts:[["📝 견적 문의 남기기","quote"],["⬅ 처음으로","start"]]
+  },
+  types:{
+    say:["이런 영상을 만들어 드려요.\n\n• 기업·기관 홍보영상\n• 제품·서비스 광고영상\n• 유튜브 쇼츠 · 인스타 릴스 · 틱톡 숏폼\n• 공모전·행사·교육용 영상\n• 다큐멘터리 스타일 영상\n• AI 캐릭터 · 애니메이션 · AI 아바타 영상","방위산업체 홍보영상, 구미 지역 홍보영상(반도체·방산·라면축제), 금상 수상작 「금오, 다시 날다」, AI 야생동물 다큐 시리즈 등을 제작했어요."],
+    opts:[["💰 비용이 궁금해요","price"],["🏆 제작 사례 보기","career"],["📝 견적 문의 남기기","quote"],["⬅ 처음으로","start"]]
+  },
+  price:{
+    say:["제작 비용은 영상 길이, 장면 수, 캐릭터·자막·음악 같은 구성, 수정 범위에 따라 달라져요.","원하시는 영상을 알려 주시면 상담 후 견적을 드려요. 견적 상담은 무료예요."],
+    opts:[["📝 견적 문의 남기기","quote"],["⏱ 제작 기간도 궁금해요","period"],["⬅ 처음으로","start"]]
+  },
+  period:{
+    say:["제작 기간은 영상 길이와 난이도에 따라 달라요.","원하시는 납품일을 알려 주시면 가능한지 바로 확인해 드릴게요. AI로 제작해서 일반 촬영 영상보다 빠르게 진행할 수 있어요."],
+    opts:[["🔄 진행 순서 보기","process"],["📝 견적 문의 남기기","quote"],["⬅ 처음으로","start"]]
+  },
+  process:{
+    say:["이렇게 진행돼요.\n\n① 문의 · 상담 — 목적, 용도, 분위기 확인\n② 기획 — 스토리·구성안 작성\n③ 시안 — 주요 장면 이미지로 미리 확인\n④ 제작 — AI 영상 생성, 편집, 자막, 음악\n⑤ 수정 — 피드백 반영\n⑥ 납품 — 용도에 맞는 규격으로 전달"],
+    opts:[["✏️ 수정은 몇 번 되나요?","revise"],["📦 무엇을 준비하나요?","prepare"],["📝 견적 문의 남기기","quote"],["⬅ 처음으로","start"]]
+  },
+  revise:{
+    say:["시안 단계와 완성본 단계에서 수정할 수 있어요.","수정 횟수와 범위는 상담할 때 정해서 미리 안내해 드려요. 시안 단계에서 방향을 맞춰 두면 완성본 수정이 훨씬 줄어들어요."],
+    opts:[["🔄 진행 순서 보기","process"],["📝 견적 문의 남기기","quote"],["⬅ 처음으로","start"]]
+  },
+  prepare:{
+    say:["아래 내용이 있으면 상담이 빨라져요. 없어도 괜찮아요!\n\n• 회사·기관 소개 자료\n• 로고, 대표 색상\n• 꼭 들어가야 할 문구나 정보\n• 원하는 분위기나 참고 영상 링크\n• 사용할 곳 (유튜브, 인스타, 행사 상영 등)\n• 원하는 길이와 납품일"],
+    opts:[["📝 견적 문의 남기기","quote"],["⬅ 처음으로","start"]]
+  },
+  license:{
+    say:["완성된 영상은 홍보·광고 용도로 사용하실 수 있도록 제작해요.","사용하는 AI 도구마다 상업적 이용 조건이 있어서, 용도에 맞는 도구와 방식으로 제작하고 상담할 때 자세히 안내해 드려요."],
+    opts:[["📝 견적 문의 남기기","quote"],["⬅ 처음으로","start"]]
+  },
+  noshoot:{
+    say:["네! 촬영 없이 AI로 장면을 만들어요.","실제 제품 사진, 매장·현장 사진, 로고가 있으면 함께 활용해서 브랜드에 더 잘 맞는 영상으로 만들 수 있어요."],
+    opts:[["📦 무엇을 준비하나요?","prepare"],["📝 견적 문의 남기기","quote"],["⬅ 처음으로","start"]]
+  },
+  career:{
+    say:["🏆 2026 생성형 AI 영상 콘텐츠 창작자 경진대회 「AI 크리에이티브 챌린지」 특화산업부문 금상\n수상작 「금오, 다시 날다」 (과기정통부·경상북도·구미시 등 주최)\n\n• 2026 경상북도 국제 AI·메타버스 영상제(GAMFF) 작품 전시\n• 방위산업체 홍보영상 · 구미 지역 홍보영상 제작\n• 「모두의 창업」 2기 선정 (AI 분야)\n• AI콘텐츠제작전문가 1·2급",'제작 사례는 이 페이지 아래나 유튜브 채널 <a href="'+CHANNEL+'" target="_blank" rel="noopener">AI CUT STUDIO</a>, <a href="'+CHANNEL2+'" target="_blank" rel="noopener">ZZANG Studio</a>에서 볼 수 있어요.'],
+    opts:[["📝 견적 문의 남기기","quote"],["⬅ 처음으로","start"]]
+  },
+  meeting:{
+    say:["상담과 진행은 이메일·전화·온라인으로 해요.","직접 만나서 상담이 필요하시면 문의 남기실 때 적어 주세요. 일정과 장소를 맞춰 볼게요."],
+    opts:[["📝 견적 문의 남기기","quote"],["⬅ 처음으로","start"]]
+  },
+  quote:{ say:["좋아요! 몇 가지만 여쭤볼게요. 모르는 건 '건너뛰기'를 눌러 주세요."], form:true },
+  done:{
+    say:["감사합니다! 아래 버튼을 누르면 입력하신 내용이 담긴 이메일 창이 열려요.\n그대로 보내 주시면 확인 후 연락드릴게요."],
+    opts:[]
+  }
+};
+
+/* 견적 문의 질문 */
+const QUESTIONS = [
+  {key:"name",  q:"성함 또는 회사·기관명을 알려 주세요.", ph:"예) 홍길동 / ○○기업"},
+  {key:"contact",q:"답변 받으실 연락처(전화 또는 이메일)를 알려 주세요.", ph:"예) 010-0000-0000"},
+  {key:"type",  q:"어떤 영상이 필요하세요?", choices:["홍보영상","광고영상","숏폼(쇼츠·릴스)","공모전·행사 영상","캐릭터·애니메이션","아직 모르겠어요"]},
+  {key:"length",q:"원하시는 영상 길이는요?", choices:["1분 이내","1~3분","3분 이상","상담 후 결정"]},
+  {key:"due",   q:"원하시는 납품일이 있나요?", ph:"예) 3월 말, 행사 전까지"},
+  {key:"detail",q:"영상에 담고 싶은 내용이나 참고 영상을 자유롭게 적어 주세요.", ph:"예) 신제품 소개, 밝은 분위기"}
+];
+
+/* ───────── 동작 코드 ───────── */
+const log = document.getElementById("log");
+const bar = document.getElementById("inputbar");
+const field = document.getElementById("field");
+let answers = {}, qIndex = -1, busy = false;
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const scroll = () => log.scrollTo({top: log.scrollHeight, behavior: "smooth"});
+
+function bubble(html, who){
+  const d = document.createElement("div");
+  d.className = "msg " + who;
+  if (who === "me") d.textContent = html; else d.innerHTML = html;
+  log.appendChild(d); scroll(); return d;
+}
+async function botSay(lines){
+  for (const line of lines){
+    const t = bubble('<span class="typing"><i></i><i></i><i></i></span>', "bot");
+    await sleep(Math.min(350 + line.length * 6, 1100));
+    t.innerHTML = line; scroll();
+  }
+}
+function clearOpts(){ log.querySelectorAll(".opts").forEach(o => o.remove()); }
+function showOpts(opts, onPick){
+  const box = document.createElement("div");
+  box.className = "opts";
+  opts.forEach(([label, val]) => {
+    const b = document.createElement("button");
+    b.className = "opt"; b.textContent = label;
+    b.onclick = () => onPick(label, val);
+    box.appendChild(b);
+  });
+  log.appendChild(box); scroll();
+}
+async function go(node){
+  if (busy) return; busy = true;
+  clearOpts();
+  const n = FLOW[node];
+  await botSay(n.say);
+  busy = false;
+  if (n.form){ answers = {}; qIndex = -1; nextQuestion(); return; }
+  if (n.opts && n.opts.length) showOpts(n.opts, (label, val) => { bubble(label, "me"); go(val); });
+}
+async function nextQuestion(){
+  qIndex++;
+  if (qIndex >= QUESTIONS.length) return finishQuote();
+  const q = QUESTIONS[qIndex];
+  busy = true; await botSay([q.q]); busy = false;
+  if (q.choices){
+    bar.classList.remove("on");
+    showOpts(q.choices.map(c => [c, c]), (label) => { clearOpts(); bubble(label, "me"); answers[q.key] = label; nextQuestion(); });
+  } else {
+    field.value = ""; field.placeholder = q.ph || "";
+    bar.classList.add("on"); field.focus({preventScroll:true});
+  }
+}
+function submitInput(e){
+  e.preventDefault();
+  const v = field.value.trim();
+  if (!v) { field.focus(); return; }
+  bubble(v, "me");
+  answers[QUESTIONS[qIndex].key] = v;
+  bar.classList.remove("on");
+  nextQuestion();
+}
+function skipInput(){
+  bubble("건너뛰기", "me");
+  answers[QUESTIONS[qIndex].key] = "-";
+  bar.classList.remove("on");
+  nextQuestion();
+}
+async function finishQuote(){
+  bar.classList.remove("on");
+  const a = answers;
+  const summary =
+    "· 이름/회사: " + (a.name||"-") + "\n· 연락처: " + (a.contact||"-") +
+    "\n· 영상 종류: " + (a.type||"-") + "\n· 길이: " + (a.length||"-") +
+    "\n· 납품일: " + (a.due||"-") + "\n· 내용: " + (a.detail||"-");
+  busy = true;
+  await botSay(["정리해 볼게요.\n\n" + escapeHtml(summary)]);
+  await botSay(FLOW.done.say);
+  busy = false;
+  const subject = "[AI CUT STUDIO] 견적 문의 - " + (a.name||"");
+  const body = "안녕하세요, 상담 페이지에서 견적 문의드립니다.\n\n" + summary + "\n";
+  const href = "mailto:" + EMAIL + "?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(body);
+  const box = document.createElement("div");
+  box.className = "opts";
+  box.innerHTML = '<a class="opt" style="text-decoration:none" href="' + href + '">📩 이메일로 보내기</a>';
+  const back = document.createElement("button");
+  back.className = "opt"; back.textContent = "⬅ 처음으로";
+  back.onclick = () => { bubble("처음으로", "me"); go("start"); };
+  box.appendChild(back);
+  log.appendChild(box); scroll();
+}
+function escapeHtml(s){ return s.replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function restart(){ if (busy) return; log.innerHTML = ""; bar.classList.remove("on"); go("start"); }
+
+go("start");
+</script>
+</body>
+</html>
